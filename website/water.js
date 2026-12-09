@@ -1,8 +1,61 @@
 // Two superimposed travelling swells make a continuously changing waterline.
 (() => {
   const paths = [...document.querySelectorAll('.wave path')];
+  const water = document.querySelector('.water');
+  const art = document.querySelector('.art');
+  const action = document.querySelector('.demo-action');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0;
+
+  // Something faint occasionally surfaces below the waterline, then slips away.
+  let glint, glintTimer, replayCount = 0;
+  if (water && art) {
+    glint = document.createElement('div');
+    glint.className = 'abyss-glint';
+    glint.setAttribute('aria-hidden', 'true');
+    glint.innerHTML = '<span></span><span></span>';
+    water.append(glint);
+
+    const hideGlint = () => {
+      clearTimeout(glintTimer);
+      glintTimer = undefined;
+      glint.classList.remove('is-awake');
+    };
+    const surfaceGlint = (xPct, yPct) => {
+      if (reduced.matches || document.hidden) return;
+      clearTimeout(glintTimer);
+      glint.style.left = `${xPct}%`;
+      glint.style.top = `${yPct}%`;
+      glint.classList.add('is-awake');
+      glintTimer = setTimeout(hideGlint, 2400);
+    };
+
+    art.addEventListener('pointermove', (event) => {
+      if (reduced.matches || document.hidden || event.pointerType === 'touch') return;
+      const rect = art.getBoundingClientRect();
+      const relX = (event.clientX - rect.left) / rect.width;
+      const relY = (event.clientY - rect.top) / rect.height;
+      if (glint.classList.contains('is-awake')) {
+        const gx = parseFloat(glint.style.left) / 100;
+        const gy = parseFloat(glint.style.top) / 100;
+        if (Math.hypot(relX - gx, relY - gy) < 0.24) hideGlint();
+      } else if (relY > 0.58 && !glintTimer) {
+        const targetX = relX > 0.5 ? 16 + Math.random() * 18 : 66 + Math.random() * 18;
+        const targetY = 70 + Math.random() * 18;
+        glintTimer = setTimeout(() => {
+          glintTimer = undefined;
+          surfaceGlint(targetX, targetY);
+        }, 700);
+      }
+    });
+    art.addEventListener('pointerleave', hideGlint);
+    action?.addEventListener('click', () => {
+      replayCount += 1;
+      if (replayCount >= 3 && replayCount % 2 === 1) {
+        surfaceGlint(18 + Math.random() * 64, 74 + Math.random() * 14);
+      }
+    });
+  }
   function draw(time) {
     for (let layer = 0; layer < paths.length; layer++) {
       let path = '';
@@ -19,6 +72,7 @@
   }
   function update() {
     cancelAnimationFrame(frame);
+    if (reduced.matches || document.hidden) glint?.classList.remove('is-awake');
     draw(performance.now());
   }
   reduced.addEventListener('change', update);

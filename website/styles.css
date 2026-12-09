@@ -177,6 +177,29 @@ h1 em {
   fill: #ce3d5a;
 }
 
+.abyss-glint {
+  position: absolute;
+  display: flex;
+  gap: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(.9);
+  transition: opacity 1.1s ease, transform 1.4s ease;
+}
+
+.abyss-glint span {
+  width: 9px;
+  height: 4px;
+  border-radius: 999px;
+  background: #5c1022;
+  box-shadow: 0 0 10px #ffdce440;
+}
+
+.abyss-glint.is-awake {
+  opacity: .42;
+  transform: translate(-50%, 0) scale(1);
+}
+
 .footer {
   padding: 24px 0 35px;
   border-top: 1px solid #e9ddd9;

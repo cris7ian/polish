@@ -16,7 +16,7 @@
     () => { passage.classList.remove('selected'); target.classList.add('selected'); },
   ];
   const delays = [1000, 900, 2000, 1200];
-  for (const alternative of ['divine', 'incredible', 'heavenly', 'unforgettable']) {
+  for (const alternative of ['divine', 'incredible', 'eldritch', 'unforgettable']) {
     beats.push(
       () => { target.classList.add('processing'); reroll.classList.add('active'); },
       () => { TextMotion.setText(target, alternative); target.classList.remove('processing'); reroll.classList.remove('active'); },
